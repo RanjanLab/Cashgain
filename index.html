@@ -2,827 +2,877 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cashgain Indian Native Fintech App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <title>EMI Tracker</title>
     <style>
-        :root {
-            --fintech-purple: #5f259f;
-            --fintech-blue: #00baf2;
-            --dark-navy: #111726;
-            --pure-white: #ffffff;
-            --background-grey: #f5f7fa;
-            --border-soft: #e5e9f0;
-            --success-green: #22c55e;
-            --alert-orange: #f97316;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        /* Bright & Clear Theme Reset */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; }
         
-        body { 
-            background-color: var(--background-grey); 
-            color: var(--dark-navy); 
-            display: flex; 
-            justify-content: center; 
-            min-height: 100vh; 
-            overflow-x: hidden; 
-        }
+        /* App Header (White Theme) */
+        header { background: #ffffff; color: #0f172a; padding: 0 20px; font-size: 1.3rem; font-weight: 800; position: sticky; top: 0; z-index: 100; display: flex; justify-content: flex-start; align-items: center; height: 68px; border-bottom: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .back-btn, .menu-btn { background: none; border: none; color: #0f172a; font-size: 1.5rem; cursor: pointer; display: none; padding: 10px 15px 10px 0; }
+        .menu-btn { display: flex; align-items: center; margin-right: 15px; }
         
-        /* Device Enforcer Wrapper & Scroll Setup */
-        .app-shell { 
-            width: 100%; 
-            max-width: 480px; 
-            background: var(--pure-white); 
-            height: 100vh; 
-            position: relative; 
-            display: flex; 
-            flex-direction: column; 
-            box-shadow: 0 0 30px rgba(0,0,0,0.08); 
-            overflow: hidden; 
-        }
-        
-        /* Click Micro-Animations */
-        .animated-btn { position: relative; transition: transform 0.1s ease, opacity 0.2s ease; cursor: pointer; }
-        .animated-btn:active { transform: scale(0.96); opacity: 0.9; }
-        .animated-btn:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+        /* Header Actions & Share Button */
+        .header-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+        .share-btn { background: #f8fafc; border: 1.5px solid #cbd5e1; color: #0f172a; font-size: 0.9rem; font-weight: 700; cursor: pointer; padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 6px; transition: all 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .share-btn:active { background: #e2e8f0; transform: scale(0.95); }
+        .share-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
 
-        /* FIXED TOP HEADER (HIDDEN BY DEFAULT BEFORE LOGIN) */
-        .fin-header { 
-            display: none; /* Initial hidden condition until auth success */
-            background: linear-gradient(135deg, var(--fintech-purple), #3b1366); 
-            padding: 18px 16px; 
-            color: var(--pure-white); 
-            align-items: center; 
-            justify-content: space-between; 
-            z-index: 110; 
-            position: fixed; 
-            top: 0; 
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 480px;
-            height: 60px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        /* Deepak Animation */
+        .deepak-container { display: flex; align-items: center; }
+        .flame {
+            transform-origin: 12px 13px;
+            animation: flicker 1.2s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 4px #ffb703) drop-shadow(0 0 10px #fb8500);
         }
-        .menu-burger { width: 32px; height: 32px; display: flex; flex-direction: column; justify-content: center; gap: 5px; cursor: pointer; }
-        .menu-burger div { width: 22px; height: 3px; background-color: var(--pure-white); border-radius: 2px; transition: 0.3s; }
-        .app-brand { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-        .app-brand span { color: var(--fintech-blue); }
-
-        /* Dynamic Main Body Scroll Area */
-        .main-scroll-content {
-            flex: 1;
-            margin-top: 0px;      /* Starts at 0px when unauthenticated */
-            margin-bottom: 0px;   
-            overflow-y: auto;      
-            padding-bottom: 20px;
-            display: flex;
-            flex-direction: column;
-            -webkit-overflow-scrolling: touch; 
-        }
-        
-        /* Logged In Dynamic Buffer Pushes */
-        .app-shell.logged-in .main-scroll-content {
-            margin-top: 60px;
-            margin-bottom: 60px;
+        @keyframes flicker {
+            0% { transform: scale(0.9) rotate(-3deg); opacity: 0.9; }
+            50% { transform: scale(1.1) rotate(3deg); opacity: 1; filter: drop-shadow(0 0 6px #ffb703) drop-shadow(0 0 14px #fb8500); }
+            100% { transform: scale(0.95) rotate(-1deg); opacity: 0.85; }
         }
 
-        /* Navigation Smooth Drawer Menu Slider */
-        .menu-drawer { position: fixed; top: 0; left: -100%; width: 290px; height: 100%; background: var(--pure-white); z-index: 200; box-shadow: 5px 0 25px rgba(0,0,0,0.2); transition: left 0.35s cubic-bezier(0.25, 1, 0.5, 1); display: flex; flex-direction: column; }
-        .menu-drawer.open { left: 0; }
-        .drawer-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 150; display: none; opacity: 0; transition: opacity 0.3s ease; }
-        .drawer-backdrop.show { display: block; opacity: 1; }
-        .drawer-header { background: var(--dark-navy); color: var(--pure-white); padding: 24px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--fintech-blue); }
-        .drawer-user-info h4 { font-size: 16px; font-weight: 700; }
-        .drawer-user-info p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-        .drawer-close-btn { font-size: 24px; color: var(--pure-white); background: transparent; border: none; cursor: pointer; padding: 5px; line-height: 1; }
-        .drawer-links { padding: 15px 0; display: flex; flex-direction: column; }
-        .drawer-item { padding: 14px 20px; font-size: 14px; font-weight: 600; color: #334155; display: flex; align-items: center; border-bottom: 1px solid var(--border-soft); }
-        .drawer-item:active { background-color: var(--background-grey); }
+        /* Drawer / Sidebar Menu */
+        .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); z-index: 3000; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(3px); }
+        .drawer-overlay.show { opacity: 1; pointer-events: auto; }
+        .drawer { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: #ffffff; z-index: 3001; box-shadow: 8px 0 25px rgba(0,0,0,0.15); transition: left 0.3s ease; display: flex; flex-direction: column; }
+        .drawer.show { left: 0; }
+        .drawer-header { background: #1e3a8a; color: #ffffff; padding: 28px 20px; font-size: 1.25rem; font-weight: 700; }
+        .drawer-body { padding: 20px; flex: 1; }
+        .drawer-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: #dc2626; font-weight: 700; font-size: 1.05rem; border-radius: 10px; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+        .drawer-item:hover { background: #fef2f2; }
 
-        /* Auth Screen Setup */
-        .auth-container { padding: 45px 20px 25px 20px; width: 100%; display: flex; flex-direction: column; justify-content: center; background: var(--pure-white); min-height: 90vh; }
-        .auth-banner { text-align: center; margin-bottom: 30px; }
-        .auth-banner h2 { font-size: 24px; font-weight: 800; color: var(--dark-navy); }
-        .auth-banner p { font-size: 13px; color: #64748b; margin-top: 4px; }
-        
-        .fin-tabs { display: flex; background: #e2e8f0; padding: 4px; border-radius: 10px; margin-bottom: 24px; }
-        .fin-tab-trigger { flex: 1; padding: 11px; text-align: center; border: none; background: transparent; font-size: 13px; font-weight: 700; color: #475569; border-radius: 8px; cursor: pointer; }
-        .fin-tab-trigger.active { background: var(--pure-white); color: var(--fintech-purple); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-        
-        .form-block { margin-bottom: 16px; }
-        .form-block label { display: block; font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
-        .form-block input, .form-block select { width: 100%; padding: 13px; border: 1px solid var(--border-soft); border-radius: 10px; font-size: 14px; background: var(--background-grey); color: var(--dark-navy); transition: all 0.2s; }
-        .form-block input:focus, .form-block select:focus { outline: none; border-color: var(--fintech-purple); background: var(--pure-white); box-shadow: 0 0 0 3px rgba(95,37,159,0.1); }
-        
-        .fin-primary-btn { width: 100%; padding: 14px; background: var(--fintech-purple); color: var(--pure-white); border: none; border-radius: 10px; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(95,37,159,0.2); margin-top: 10px; }
-        .switch-link { text-align: center; font-size: 13px; color: var(--fintech-blue); font-weight: 600; margin-top: 18px; text-decoration: none; display: block; cursor: pointer; }
-
-        /* Unified Fintech Dashboard Grid */
-        .dashboard-wrapper { display: none; width: 100%; flex-direction: column; }
-        .wallet-card { margin: 16px; padding: 20px; background: linear-gradient(135deg, #1e1b4b, var(--dark-navy)); border-radius: 16px; color: var(--pure-white); box-shadow: 0 8px 20px rgba(17,23,38,0.15); position: relative; }
-        .wallet-card::after { content: ''; position: absolute; bottom: -20px; right: -20px; width: 100px; height: 100px; background: rgba(0,186,242,0.1); border-radius: 50%; }
-        .wallet-card p { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: 600; }
-        .wallet-card h2 { font-size: 30px; font-weight: 800; margin-top: 4px; letter-spacing: -0.5px; color: var(--pure-white); }
-        
-        .grid-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 16px 16px 16px; }
-        .grid-box { background: var(--pure-white); padding: 12px 8px; border-radius: 12px; border: 1px solid var(--border-soft); text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
-        .grid-box span { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; display: block; }
-        .grid-box h4 { font-size: 13px; font-weight: 800; margin-top: 4px; color: var(--dark-navy); }
-
-        /* Content Modules */
-        .view-section { padding: 16px; display: none; width: 100%; }
-        .view-section h3 { font-size: 16px; font-weight: 800; margin-bottom: 14px; text-transform: uppercase; color: var(--dark-navy); border-left: 4px solid var(--fintech-blue); padding-left: 8px; letter-spacing: 0.3px; }
-        
-        .alert-card { background: #f0fdf4; border: 1px dashed #bbf7d0; padding: 12px; border-radius: 10px; font-size: 12px; color: #166534; line-height: 1.5; margin-bottom: 16px; }
-        .devnagari-hindi-box { display: none; background: #fff7ed; border: 1px solid #ffedd5; color: #c2410c; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 800; margin-bottom: 16px; line-height: 1.6; text-align: left; }
-        
-        /* Modern Native Fintech Table */
-        .table-responsive { width: 100%; overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-soft); }
-        .fin-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
-        .fin-table th { background: var(--background-grey); padding: 10px 8px; font-weight: 700; color: #475569; border-bottom: 1px solid var(--border-soft); }
-        .fin-table td { padding: 12px 8px; border-bottom: 1px solid var(--border-soft); background: var(--pure-white); color: #334155; }
-        
-        .status-badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; display: inline-block; }
-        .status-badge.approved { background: #dcfce7; color: #16a34a; }
-        .status-badge.pending { background: #fef3c7; color: #d97706; }
-        .status-badge.rejected { background: #fee2e2; color: #dc2626; }
-        .admin-remark { display: block; font-size: 11px; color: #64748b; font-style: italic; margin-top: 3px; font-weight: 500; }
-        
-        /* FIXED BOTTOM TAB NAVIGATION BAR (HIDDEN BY DEFAULT BEFORE LOGIN) */
-        .bottom-nav { 
-            display: none; /* Initial hidden condition until auth success */
-            background: var(--pure-white); 
-            border-top: 1px solid var(--border-soft); 
-            padding: 6px 0; 
-            position: fixed; 
-            bottom: 0; 
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 480px;
-            height: 60px;
-            z-index: 110; 
-            box-shadow: 0 -4px 12px rgba(0,0,0,0.03); 
+        /* Professional Top-to-Bottom Login Screen Layout */
+        .login-container { 
+            display: flex; flex-direction: column; justify-content: space-between; 
+            height: 100vh; height: 100dvh; width: 100vw; padding: 40px 24px 80px 24px; background: #ffffff; 
+            position: fixed; top: 0; left: 0; z-index: 5000; 
         }
-        .b-nav-item { flex: 1; text-align: center; background: transparent; border: none; font-size: 11px; font-weight: 700; color: #64748b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
-        .b-nav-item.active { color: var(--fintech-purple); }
-        .b-nav-icon { width: 20px; height: 20px; fill: currentColor; }
+        .login-top-section { width: 100%; max-width: 400px; margin: 0 auto; text-align: left; }
+        .login-top-section h2 { margin-bottom: 6px; color: #0f172a; font-size: 2.2rem; font-weight: 900; letter-spacing: -0.5px; }
+        .login-top-section p { color: #64748b; font-size: 1.05rem; margin-bottom: 30px; font-weight: 600; }
+        .login-bottom-section { width: 100%; max-width: 400px; margin: 0 auto; }
+
+        .container { padding: 20px; padding-bottom: 120px; }
+        .hidden { display: none !important; }
+
+        /* Dashboard Loading Spinner */
+        .dashboard-spinner-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; }
+        .dash-spinner { width: 45px; height: 45px; border: 4px solid #e2e8f0; border-top: 4px solid #1e3a8a; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+        .dash-spinner-text { color: #475569; font-size: 1.1rem; font-weight: 700; }
+
+        /* Dashboard & Card Styles */
+        .card { background: #ffffff; padding: 22px; border-radius: 16px; box-shadow: 0 6px 15px rgba(0,0,0,0.06); margin-bottom: 18px; cursor: pointer; border: 1.5px solid #cbd5e1; position: relative; transition: transform 0.15s ease; }
+        .card:active { transform: scale(0.98); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .card-title { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+        .progress-text { font-size: 0.95rem; color: #334155; margin-top: 15px; font-weight: 700; border-top: 1.5px dashed #cbd5e1; padding-top: 14px; }
+
+        .progress-bar-bg { background: #e2e8f0; border-radius: 12px; height: 18px; width: 100%; overflow: hidden; margin-top: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.08); }
+        .progress-bar-fill { height: 100%; background: #059669; border-radius: 12px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); width: 0%; position: relative; overflow: hidden; box-shadow: 0 0 12px rgba(5, 150, 105, 0.6); }
+        .progress-bar-fill::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent); transform: skewX(-20deg); animation: shimmer 4s infinite linear; }
+        
+        .card-actions { display: flex; gap: 10px; }
+        .action-btn { background: #f1f5f9; border: 1.5px solid #94a3b8; border-radius: 10px; cursor: pointer; color: #334155; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+        .action-btn svg { width: 22px; height: 22px; stroke-width: 2.2px; }
+        .action-btn.edit:hover { background: #eff6ff; color: #2563eb; border-color: #3b82f6; }
+        .action-btn.delete:hover { background: #fef2f2; color: #dc2626; border-color: #ef4444; }
+
+        /* Form Elements */
+        .form-card { background: #ffffff; padding: 24px; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); border: 1.5px solid #cbd5e1; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; font-weight: 700; margin-bottom: 8px; color: #1e293b; font-size: 1.05rem; }
+        input, select { width: 100%; padding: 14px 16px; border: 2px solid #94a3b8; border-radius: 10px; font-size: 1.05rem; color: #0f172a; outline: none; background: #ffffff; font-weight: 600; }
+        input:focus, select:focus { border-color: #1e3a8a; background: #fff; box-shadow: 0 0 0 3px rgba(30,58,138,0.15); }
+        .btn { width: 100%; padding: 16px; background: #1e3a8a; color: #ffffff; border: none; border-radius: 12px; font-size: 1.15rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(30,58,138,0.3); }
+        .btn:active { background: #1e40af; }
+        .btn-cancel { background: #e2e8f0; color: #334155; margin-top: 12px; box-shadow: none; }
+
+        .fab { position: fixed; bottom: 35px; right: 25px; background: #1e3a8a; color: #ffffff; border: none; border-radius: 50%; width: 68px; height: 68px; font-size: 2.2rem; box-shadow: 0 10px 25px rgba(30,58,138,0.45); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 100; }
+        
+        .stats-wrapper { position: sticky; top: 68px; z-index: 95; background: #f8fafc; padding: 15px 15px 10px 15px; margin: -20px -20px 15px -20px; border-bottom: 2px solid #e2e8f0; }
+        .stats-panel { display: flex; flex-direction: column; background: #ffffff; padding: 18px 20px; border-radius: 16px; border: 2px solid #cbd5e1; box-shadow: 0 6px 15px rgba(0,0,0,0.05); }
+        .stats-row { display: flex; justify-content: space-between; width: 100%; }
+        .stat-box { text-align: center; width: 32%; border-right: 2px solid #f1f5f9; }
+        .stat-box:last-child { border-right: none; }
+        .stat-box span { display: block; font-size: 0.85rem; color: #475569; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-box strong { font-size: 1.6rem; color: #0f172a; font-weight: 900; }
+        .text-green { color: #059669 !important; }
+        .text-red { color: #dc2626 !important; }
+
+        .emi-row { display: flex; justify-content: space-between; align-items: center; padding: 18px; background: #ffffff; margin-bottom: 14px; border-radius: 14px; border: 2px solid #cbd5e1; border-left: 8px solid #94a3b8; box-shadow: 0 3px 8px rgba(0,0,0,0.03); cursor: pointer; transition: all 0.2s; }
+        .emi-row.paid { border-left-color: #059669; background: #f0fdf4; }
+        .emi-row.unpaid { border-left-color: #dc2626; background: #fef2f2; }
+        .emi-info strong { font-size: 1.2rem; color: #0f172a; display: block; margin-bottom: 4px; font-weight: 800; }
+        .emi-info span { font-size: 0.95rem; color: #334155; font-weight: 600; }
+        .row-action { display: flex; align-items: center; gap: 12px; }
+        
+        .status-badge { padding: 8px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-paid { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .status-unpaid { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        .row-spinner {
+            width: 24px; height: 24px;
+            border: 3px solid rgba(30,58,138,0.2);
+            border-top: 3px solid #1e3a8a;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .modal { background: #ffffff; padding: 28px 22px; border-radius: 22px; width: 92%; max-width: 360px; text-align: center; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 2px solid #cbd5e1; }
+        .modal h3 { margin-bottom: 10px; color: #0f172a; font-size: 1.5rem; font-weight: 800; }
+        .modal p.date-text { font-size: 1.25rem; color: #1e3a8a; font-weight: 800; margin-bottom: 25px; background: #eff6ff; padding: 10px; border-radius: 10px; display: inline-block; border: 1px solid #bfdbfe; }
+        .close-modal-btn { position: absolute; top: 15px; right: 15px; background: #f1f5f9; border: 1.5px solid #cbd5e1; width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; color: #334155; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .modal-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+        .btn-dialog { flex: 1; padding: 14px; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn-dialog-cancel { background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; }
+        .btn-dialog-success { background: #059669; color: #ffffff; }
+        .btn-dialog-danger { background: #dc2626; color: #ffffff; }
+        .btn-dialog-primary { background: #1e3a8a; color: #ffffff; }
+        
+        /* Full Screen Loader */
+        #loaderOverlay { 
+            position: fixed; top:0; left:0; width:100%; height:100%; 
+            background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); 
+            z-index: 6000; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            color: #ffffff; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px;
+            opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+        }
+        #loaderOverlay.show { opacity: 1; pointer-events: auto; }
+        .full-spinner {
+            width: 50px; height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top: 4px solid #60a5fa;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        /* Attractive Native Light-Theme App Install Bottom Banner */
+        .install-banner {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: #ffffff; color: #0f172a; 
+            padding: 28px 24px 34px 24px; 
+            display: flex; flex-direction: column; 
+            z-index: 6500; 
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.15); 
+            border-top: 1px solid #e2e8f0; 
+            border-top-left-radius: 28px; border-top-right-radius: 28px;
+            transform: translateY(120%);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .install-banner.show { transform: translateY(0); }
+        .install-top { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; width: 100%; }
+        .install-icon { background: #1e3a8a; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 900; font-size: 1.4rem; letter-spacing: 1px; box-shadow: 0 6px 15px rgba(30,58,138,0.25); flex-shrink: 0; }
+        .install-text { flex: 1; text-align: left; }
+        .install-text strong { display: block; font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .install-text span { font-size: 0.95rem; color: #64748b; font-weight: 600; line-height: 1.4; display: block; }
+        .install-bottom { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 15px; }
+        .install-btn { flex: 1; background: #059669; color: #ffffff; border: none; padding: 14px 20px; border-radius: 14px; font-weight: 800; font-size: 1.1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(5,150,105,0.3); transition: transform 0.1s; }
+        .install-btn:active { transform: scale(0.96); }
+        .install-btn-later { flex: 1; background: #f1f5f9; color: #475569; border: none; padding: 14px 20px; border-radius: 14px; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: transform 0.1s; }
+        .install-btn-later:active { background: #e2e8f0; transform: scale(0.96); }
     </style>
 </head>
 <body>
 
-<div class="app-shell" id="globalAppShell">
-    <!-- TOP HEADER -->
-    <div class="fin-header" id="mainAppHeader">
-        <div class="menu-burger animated-btn" onclick="toggleDrawer(true)">
-            <div></div><div></div><div></div>
-        </div>
-        <div class="app-brand">CASH<span>GAIN</span></div>
-        <div style="width: 32px;"></div> 
+    <!-- Full Screen Loader -->
+    <div id="loaderOverlay">
+        <div class="full-spinner"></div>
+        <div>कृपया प्रतीक्षा करें...</div>
     </div>
 
-    <!-- BACKDROP DRAWER COMPONENTS -->
-    <div class="drawer-backdrop" id="menuBackdrop" onclick="toggleDrawer(false)"></div>
-    <div class="menu-drawer" id="menuDrawer">
-        <div class="drawer-header">
-            <div class="drawer-user-info">
-                <h4 id="drawer-name">Guest Profile</h4>
-                <p id="drawer-uid">ID: CGXXXX</p>
+    <!-- Professional Top-to-Bottom Login View -->
+    <div id="loginView" class="login-container hidden">
+        <div class="login-top-section">
+            <h2>EMI Tracker</h2>
+            <p>Enter your mobile number to continue</p>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="loginMobile" placeholder="e.g. 9876543210" maxlength="10" autocomplete="tel">
             </div>
-            <button class="drawer-close-btn animated-btn" onclick="toggleDrawer(false)">✕</button>
         </div>
-        <div class="drawer-links">
-            <div class="drawer-item" onclick="handleDrawerSelect('home')">🏠 Home Dashboard</div>
-            <div class="drawer-item" onclick="handleDrawerSelect('deposit_page')">💵 Deposit Panel</div>
-            <div class="drawer-item" onclick="handleDrawerSelect('earning')">📈 Growth History</div>
-            <div class="drawer-item" onclick="handleDrawerSelect('withdraw')">🏧 Withdrawal Vault</div>
-            <div class="drawer-item" onclick="handleDrawerSelect('kyc')">🆔 KYC verification</div>
-            <div class="drawer-item" style="color: #dc2626; margin-top: auto;" onclick="triggerLogoff()">🚪 Secure Logout</div>
+        <div class="login-bottom-section">
+            <button class="btn" onclick="handleLogin()">Login / Sign Up</button>
         </div>
     </div>
 
-    <!-- DYNAMIC SCROLL CONTAINER -->
-    <div class="main-scroll-content">
-        
-        <!-- MODULE PANEL: AUTH SYSTEM -->
-        <div id="panel-auth" class="auth-container">
-            <div class="auth-banner">
-                <h2 id="auth-title">Welcome back</h2>
-                <p id="auth-desc">Sign in to manage your settlement funds</p>
-            </div>
+    <!-- Main App Wrapper -->
+    <div id="appView" class="hidden">
+        <header>
+            <button class="menu-btn" id="menuBtn" onclick="toggleDrawer()">☰</button>
+            <button class="back-btn" id="backBtn" onclick="showDashboard()">❮</button>
+            <span id="headerTitle">My EMIs</span>
             
-            <div class="fin-tabs" id="auth-tab-row">
-                <button class="fin-tab-trigger active" id="btn-tab-login" onclick="switchAuthFlow('login')">Sign In</button>
-                <button class="fin-tab-trigger" id="btn-tab-reg" onclick="switchAuthFlow('reg')">Register</button>
+            <div class="header-actions">
+                <!-- Native Mobile Share Button -->
+                <button class="share-btn" onclick="shareApp()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                    </svg>
+                    Share
+                </button>
+                
+                <!-- Deepak Animation -->
+                <div class="deepak-container">
+                    <svg viewBox="0 0 24 24" width="30" height="30">
+                        <path class="flame" d="M12 13C12 13 9 7 12 2C15 7 12 13 12 13Z" fill="#ffb703"/>
+                        <path d="M3 14C3 17.5 7 21 12 21C17 21 21 17.5 21 14C21 13 18 13 12 13C6 13 3 13 3 14Z" fill="#d97706"/>
+                        <path d="M3 14C3 13 7 12 12 12C17 12 21 13 21 14C17 15.5 7 15.5 3 14Z" fill="#b45309"/>
+                    </svg>
+                </div>
             </div>
+        </header>
 
-            <div id="form-login-shell">
-                <form onsubmit="executeLogin(event)">
-                    <div class="form-block"><label>User ID / Mobile</label><input type="text" id="in-log-user" placeholder="Enter registration identifier" required></div>
-                    <div class="form-block"><label>Password</label><input type="password" id="in-log-pass" placeholder="••••••••" required></div>
-                    <button type="submit" class="fin-primary-btn animated-btn">Log In Securely</button>
-                    <div class="switch-link" onclick="switchAuthFlow('forget')">Forgot Security Password?</div>
-                </form>
-            </div>
-
-            <div id="form-reg-shell" style="display: none;">
-                <form onsubmit="executeRegister(event)">
-                    <div class="form-block"><label>Full Name</label><input type="text" id="in-reg-name" placeholder="As per legal paperwork" required></div>
-                    <div class="form-block"><label>Mobile Number</label><input type="tel" id="in-reg-mobile" pattern="[0-9]{10}" placeholder="10-digit smartphone token" required></div>
-                    <div class="form-block"><label>Create Password</label><input type="password" id="in-reg-pass" placeholder="Password token character" required></div>
-                    <div class="form-block"><label>Sponsor Refer Code</label><input type="text" id="in-reg-refer" placeholder="Optional code entry" oninput="verifyReferrerNameRealtime()"></div>
-                    <button type="submit" class="fin-primary-btn animated-btn" style="background: var(--success-green); box-shadow: 0 4px 12px rgba(34,197,94,0.2);">Complete Registration</button>
-                    <div class="switch-link" onclick="switchAuthFlow('login')">Already have a profile? Sign In</div>
-                </form>
-            </div>
-
-            <div id="form-forget-shell" style="display: none;">
-                <form onsubmit="executePasswordReset(event)">
-                    <div class="form-block"><label>User ID</label><input type="text" id="in-for-uid" placeholder="Example: CG1001" required></div>
-                    <div class="form-block"><label>Registered Mobile</label><input type="tel" id="in-for-mobile" pattern="[0-9]{10}" placeholder="10-digit number entry" required></div>
-                    <div class="form-block"><label>Set New Password</label><input type="password" id="in-for-pass" placeholder="Establish new password code" required></div>
-                    <button type="submit" class="fin-primary-btn animated-btn" style="background: var(--alert-orange); box-shadow: 0 4px 12px rgba(249,115,22,0.2);">Confirm New Password</button>
-                    <div class="switch-link" onclick="switchAuthFlow('login')">Return to Authentication Interface</div>
-                </form>
+        <!-- Sidebar Drawer Menu -->
+        <div id="drawerOverlay" class="drawer-overlay" onclick="toggleDrawer()"></div>
+        <div id="appDrawer" class="drawer">
+            <div class="drawer-header" id="drawerMobileTitle">Menu</div>
+            <div class="drawer-body">
+                <div class="drawer-item" onclick="logout()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    Logout
+                </div>
             </div>
         </div>
 
-        <!-- MODULE PANEL: LOGGED IN INTERACTIVE DASHBOARD -->
-        <div id="panel-dashboard" class="dashboard-wrapper">
-            <!-- GLOBAL APP CARD SHOWING AVAILABLE BALANCE -->
-            <div class="wallet-card">
-                <p>Available Balance</p>
-                <h2 id="lbl-balance">₹00.00</h2>
-                <div style="font-size: 11px; color:#cbd5e1; margin-top:8px; font-weight:500;" id="lbl-date-stamp">Date: --/--/----</div>
-            </div>
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="container">
+            <div id="loanList"></div>
+            <button class="fab" id="addEmiFab" onclick="showAddForm()">+</button>
+        </div>
 
-            <!-- WALLET TOTALS STATUS GRID -->
-            <div class="grid-stats">
-                <div class="grid-box"><span>Deposit</span><h4 id="lbl-deposit">₹00.00</h4></div>
-                <div class="grid-box"><span>Earning</span><h4 id="lbl-earning">₹00.00</h4></div>
-                <div class="grid-box"><span>Withdrawal</span><h4 id="lbl-debit">₹00.00</h4></div>
-            </div>
-
-            <!-- VIEW: HOME MODULE -->
-            <div id="mod-home" class="view-section" style="display: block;">
-                <!-- REFERRAL LINK SHARE BUTTON -->
-                <div style="padding: 0; margin-bottom: 15px;">
-                    <div class="alert-card" style="text-align: center; margin-bottom: 10px; background: #f8fafc; border: 1px solid var(--border-soft); color: var(--dark-navy);">
-                        Your Personal Referral Identity Token:
-                        <strong style="font-size:18px; color:var(--fintech-purple); display:block; margin-top:4px;" id="lbl-my-ref-string">---</strong>
-                    </div>
-                    <button class="fin-primary-btn animated-btn" style="background:var(--fintech-blue); box-shadow:0 4px 12px rgba(0,186,242,0.2); margin-top:0; padding: 11px;" onclick="copyAndShareReferralLink()">🔗 Copy & Share Invite Link</button>
+        <!-- Add/Edit Loan Form -->
+        <div id="addFormView" class="container hidden">
+            <div class="form-card">
+                <div class="form-group">
+                    <label>Loan Company Name</label>
+                    <input type="text" id="companyName" placeholder="e.g. Bajaj Finance">
                 </div>
-                
-                <!-- TOTAL REFERRAL & TOTAL REWARDS BOX -->
-                <div class="grid-stats" style="margin: 0 0 20px 0; grid-template-columns: 1fr 1fr;">
-                    <div class="grid-box"><span>Total Referral</span><h4 id="lbl-cnt-refer">0 Member</h4></div>
-                    <div class="grid-box"><span>Total Rewards</span><h4 id="lbl-sum-refer">₹00.00</h4></div>
+                <div class="form-group">
+                    <label>EMI Amount (₹)</label>
+                    <input type="number" id="emiAmount" placeholder="e.g. 5000">
                 </div>
-            </div>
-
-            <!-- VIEW: SEPARATE DEPOSIT PORTAL CORE PAGE -->
-            <div id="mod-deposit_page" class="view-section">
-                <h3>Deposit Portal Core</h3>
-                <div class="alert-card">Select preferred transaction engine method and route requested capital amounts directly into gateway address node.</div>
-                
-                <div class="alert-card" style="background:#fff7ed; border: 1px solid #ffedd5; text-align:center; color: var(--dark-navy)">
-                    Merchant UPI ID Node: <strong id="lbl-gateway-upi" style="color:var(--fintech-purple)">Fetching Configuration...</strong>
+                <div class="form-group">
+                    <label>Total Number of EMIs</label>
+                    <input type="number" id="totalEmis" placeholder="e.g. 12">
                 </div>
-
-                <div id="devnagari-paytm" class="devnagari-hindi-box">पेटीएम से पेमेंट करने के बाद 18-digit या 12-digit का Ref Number कॉपी करें।</div>
-                <div id="devnagari-phonepe" class="devnagari-hindi-box">PhonePe से पेमेंट करने के बाद 12-digit का UTR Number कॉपी करें।</div>
-
-                <form onsubmit="handleUpiDeepLinkRouting(event)">
-                    <div class="form-block"><label>Amount (₹)</label><input type="number" id="in-dep-amount" step="0.01" placeholder="00.00" required></div>
-                    <div class="form-block">
-                        <label>Choose Payment Application</label>
-                        <select id="in-dep-method" onchange="toggleDevnagariAlert()" required>
-                            <option value="">-- Choose UPI Application --</option>
-                            <option value="Paytm">Paytm Wallet / Core UPI</option>
-                            <option value="PhonePe">PhonePe Application Gateway</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="fin-primary-btn animated-btn" style="background:var(--success-green); box-shadow:0 4px 12px rgba(34,197,94,0.2);">Pay Now via UPI Node</button>
-                </form>
-
-                <form onsubmit="postDepositUtrRequest(event)" style="margin-top:20px; padding-top:15px; border-top: 2px dashed var(--border-soft);">
-                    <p style="font-size:11px; font-weight:800; color:var(--alert-orange); margin-bottom:10px; text-transform:uppercase;">Step 2: Log Settlement Ref Token</p>
-                    <div class="form-block"><label>Pasted Reference / UTR Number</label><input type="text" id="in-dep-utr" placeholder="Paste complete transaction reference string" required></div>
-                    <button type="submit" class="fin-primary-btn animated-btn">Submit Request</button>
-                </form>
-
-                <h3 style="margin-top: 25px; margin-bottom: 5px;">Deposit History Logs</h3>
-                <div class="table-responsive">
-                    <table class="fin-table">
-                        <thead><tr><th>Date</th><th>Amount</th><th>UTR Key</th><th>Status Matrix</th></tr></thead>
-                        <tbody id="data-body-deposit"></tbody>
-                    </table>
+                <div class="form-group">
+                    <label>EMI Start Date</label>
+                    <input type="date" id="startDate">
                 </div>
-
-                <h3 style="margin-top: 25px; margin-bottom: 5px;">Referral History Logs</h3>
-                <div class="table-responsive">
-                    <table class="fin-table">
-                        <thead><tr><th>Date</th><th>Joined User</th><th>Bonus Reward</th></tr></thead>
-                        <tbody id="data-body-refer"></tbody>
-                    </table>
+                <div class="form-group">
+                    <label>EMI Cycle</label>
+                    <select id="emiCycle">
+                        <option value="Monthly">Monthly</option>
+                        <option value="Weekly">Weekly</option>
+                    </select>
                 </div>
-            </div>
-
-            <!-- VIEW: EARNINGS MODULE -->
-            <div id="mod-earning" class="view-section">
-                <h3>Daily ROI Ledger</h3>
-                <div class="alert-card">This history log lists permanent daily ROI computations written securely directly onto the operational server books.</div>
-                <div class="table-responsive">
-                    <table class="fin-table">
-                        <thead><tr><th>Date</th><th>Earning Amount</th><th>Description Label</th></tr></thead>
-                        <tbody id="data-body-earning"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- VIEW: WITHDRAWAL MODULE -->
-            <div id="mod-withdraw" class="view-section">
-                <h3>Withdrawal Vault</h3>
-                <div class="alert-card">Ensure your structural bank account specifications within the KYC validation panel are completely accurate prior to requesting payouts.</div>
-                <form onsubmit="postWithdrawRequest(event)">
-                    <div class="form-block"><label>Amount (₹)</label><input type="number" id="in-wit-amount" step="0.01" placeholder="00.00" required></div>
-                    <button type="submit" class="fin-primary-btn animated-btn" style="background:var(--alert-orange); box-shadow:0 4px 12px rgba(249,115,22,0.2);">Initiate Payout</button>
-                </form>
-                <div class="table-responsive">
-                    <table class="fin-table">
-                        <thead><tr><th>Date</th><th>Amount</th><th>Status Matrix</th></tr></thead>
-                        <tbody id="data-body-withdraw"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- VIEW: KYC MODULE -->
-            <div id="mod-kyc" class="view-section">
-                <h3>KYC Bank Parameters</h3>
-                <div class="alert-card">Update your bank routing targets correctly. Submitted configurations are evaluated by the backend parameters engine.</div>
-                <form onsubmit="postKycRequest(event)">
-                    <div class="form-block"><label>Transfer Matrix Type</label><select id="in-kyc-type" onchange="toggleKycFormFields()"><option value="BANK">IMPS / NEFT Bank Account</option><option value="UPI">Virtual Private Address (UPI VPA)</option></select></div>
-                    <div id="fields-kyc-bank">
-                        <div class="form-block"><label>Bank Structure Name</label><input type="text" id="in-kyc-bname" placeholder="SBI, HDFC, ICICI, etc."></div>
-                        <div class="form-block"><label>Account Number</label><input type="text" id="in-kyc-acc" placeholder="Bank ledger account identification number"></div>
-                        <div class="form-block"><label>IFSC Code</label><input type="text" id="in-kyc-ifsc" placeholder="11-digit alphanumeric key" style="text-transform:uppercase;"></div>
-                    </div>
-                    <div id="fields-kyc-upi" style="display: none;">
-                        <div class="form-block"><label>UPI Handle ID</label><input type="text" id="in-kyc-upi" placeholder="username@upi"></div>
-                    </div>
-                    <button type="submit" class="fin-primary-btn animated-btn">Update KYC Configuration</button>
-                </form>
+                <button class="btn" onclick="saveLoanToSheet()">Save Details</button>
+                <button class="btn btn-cancel" onclick="showDashboard()">Cancel</button>
             </div>
         </div>
-    </div> <!-- SCROLL CONTAINER END -->
 
-    <!-- LOCKED BOTTOM TAB NAVIGATION BAR -->
-    <div class="bottom-nav" id="mainAppFooter">
-        <button class="b-nav-item active" id="bn-hom" onclick="switchDashboardView('home')">
-            <svg class="b-nav-icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-            Home
-        </button>
-        <button class="b-nav-item" id="bn-ear" onclick="switchDashboardView('earning')">
-            <svg class="b-nav-icon" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
-            Earnings
-        </button>
-        <!-- Deposit button successfully placed to the right side of Earnings -->
-        <button class="b-nav-item" id="bn-dep" onclick="switchDashboardView('deposit_page')">
-            <svg class="b-nav-icon" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5 0 .67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-            Deposit
-        </button>
-        <button class="b-nav-item" id="bn-wit" onclick="switchDashboardView('withdraw')">
-            <svg class="b-nav-icon" viewBox="0 0 24 24"><path d="M19 14V6c0-1.1-.9-2-2-2H7c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2zm-7-2c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm6 4H6v2h12v-2z"/></svg>
-            Withdraw
-        </button>
-        <button class="b-nav-item" id="bn-kyc" onclick="switchDashboardView('kyc')">
-            <svg class="b-nav-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-            KYC
-        </button>
+        <!-- Loan Details View -->
+        <div id="detailView" class="container hidden">
+            <div class="stats-wrapper">
+                <div class="stats-panel">
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <span>Total EMI</span>
+                            <strong id="statTotal">0</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Paid</span>
+                            <strong id="statPaid" class="text-green">0</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Unpaid</span>
+                            <strong id="statUnpaid" class="text-red">0</strong>
+                        </div>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="statProgressBar" class="progress-bar-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="emiScheduleList"></div>
+        </div>
     </div>
-</div>
 
-<script>
-    const DEPLOY_URL = "https://script.google.com/macros/s/AKfycbzpcOs409fNf5WqX7oXpiwKNDA0Z2CI4ul1TObJ1roIdyeSI8dLPfdSd0qFYcQFugFh/exec";
-    
-    let currentSession = null;
-    let cachedMerchantUpi = "";
-    let doubleClickLock = false;
+    <!-- Attractive Light-Theme App Install Bottom Banner -->
+    <div id="installBanner" class="install-banner">
+        <div class="install-top">
+            <div class="install-icon">EMI</div>
+            <div class="install-text">
+                <strong>EMI Tracker</strong>
+                <span>Install app to your Home Screen for faster and secure access</span>
+            </div>
+        </div>
+        <div class="install-bottom">
+            <button class="install-btn-later" onclick="closeInstallBanner()">Later</button>
+            <button class="install-btn" id="realInstallBtn" onclick="triggerUniversalInstall()">Install Now</button>
+        </div>
+    </div>
 
-    function acquireLock() {
-        if (doubleClickLock) return false;
-        doubleClickLock = true;
-        setTimeout(() => { doubleClickLock = false; }, 2000);
-        return true;
-    }
+    <!-- Status Modal -->
+    <div id="statusModal" class="modal-overlay">
+        <div class="modal">
+            <button class="close-modal-btn" onclick="closeStatusModal()">×</button>
+            <h3>Update Status</h3>
+            <p id="modalEmiText">Mark this EMI as Paid or Unpaid?</p>
+            <p id="modalEmiDate" class="date-text"></p>
+            <div class="modal-actions" style="margin-top: 5px;">
+                <button class="btn-dialog btn-dialog-danger" onclick="markModalUnpaid()">Mark Unpaid</button>
+                <button class="btn-dialog btn-dialog-success" onclick="markModalPaid()">Mark Paid</button>
+            </div>
+        </div>
+    </div>
 
-    function toggleDrawer(open) {
-        if (!currentSession && open) return;
+    <!-- Professional Modern Custom Dialog -->
+    <div id="customDialogOverlay" class="modal-overlay">
+        <div class="modal" style="border-top: 6px solid #1e3a8a;">
+            <h3 id="dialogTitle" style="color: #0f172a; margin-bottom: 10px;">Title</h3>
+            <p id="dialogMessage" style="margin-bottom: 20px; color:#334155; font-size: 1.05rem; font-weight: 600; line-height: 1.5;"></p>
+            <div class="modal-actions" id="dialogActions"></div>
+        </div>
+    </div>
 
-        const drawer = document.getElementById('menuDrawer');
-        const backdrop = document.getElementById('menuBackdrop');
-        if (open) {
-            drawer.classList.add('open');
-            backdrop.classList.add('show');
-        } else {
-            drawer.classList.remove('open');
-            backdrop.classList.remove('show');
+    <script>
+        // --- 100% PERFECT PWA GENERATOR (Dynamically generates PNG icons required by Chrome for App Drawer) ---
+        (function initPWA() {
+            try {
+                // Generate strict base64 PNG icons dynamically to satisfy Chrome's App Drawer requirements
+                function createPngIcon(size) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size; canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#1e3a8a';
+                    ctx.beginPath();
+                    ctx.roundRect(0, 0, size, size, size * 0.2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold ' + (size * 0.38) + 'px Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('EMI', size / 2, size / 2 + (size * 0.02));
+                    return canvas.toDataURL('image/png');
+                }
+
+                const icon192 = createPngIcon(192);
+                const icon512 = createPngIcon(512);
+                
+                // Chrome WebAPK (App Drawer) requires strictly matched scope and start_url
+                const urlObj = new URL(window.location.href);
+                urlObj.search = ''; 
+                const startUrl = urlObj.href;
+                const scopeUrl = urlObj.pathname.substring(0, urlObj.pathname.lastIndexOf('/') + 1);
+                
+                const manifest = {
+                    "id": "com.emitracker.app" + Date.now(),
+                    "name": "EMI Tracker",
+                    "short_name": "EMI Tracker",
+                    "start_url": startUrl,
+                    "scope": scopeUrl,
+                    "display": "standalone",
+                    "background_color": "#ffffff",
+                    "theme_color": "#ffffff",
+                    "orientation": "portrait",
+                    "icons": [
+                        { "src": icon192, "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+                        { "src": icon512, "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+                    ]
+                };
+                
+                const manifestTag = document.createElement('link');
+                manifestTag.rel = 'manifest';
+                manifestTag.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+                document.head.appendChild(manifestTag);
+
+                // Service Worker is still required for local install triggers
+                if ('serviceWorker' in navigator) {
+                    const swCode = `
+                        self.addEventListener('install', e => self.skipWaiting());
+                        self.addEventListener('activate', e => self.clients.claim());
+                        self.addEventListener('fetch', e => {
+                            e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+                        }); 
+                    `;
+                    const blob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(blob);
+                    navigator.serviceWorker.register(swUrl, { scope: scopeUrl }).catch(() => {});
+                }
+            } catch (e) { console.error("PWA Init failed", e); }
+        })();
+        // -----------------------------------------------------------------------------------------
+
+        // GOOGLE APPS SCRIPT DEPLOYED WEB APP URL
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzb7LE4s3p1M9e0IGXBuo_9SCiz4BaQca5TwD_QqWs9OIwkUVYymWf_anZ8iCn8yLWy/exec";
+
+        let currentMobile = localStorage.getItem('emi_mobile') || null;
+        let loans = [];
+        let currentActiveLoanId = null;
+        let selectedEmiForModal = null;
+        let editingLoanId = null;
+        let dialogCallback = null;
+        let deferredPrompt = null;
+
+        function showLoader(show) {
+            let loader = document.getElementById('loaderOverlay');
+            loader.classList.toggle('show', show);
         }
-    }
 
-    function handleDrawerSelect(moduleTarget) {
-        toggleDrawer(false);
-        switchDashboardView(moduleTarget);
-    }
-
-    function switchAuthFlow(flow) {
-        document.getElementById('form-login-shell').style.display = flow === 'login' ? 'block' : 'none';
-        document.getElementById('form-reg-shell').style.display = flow === 'reg' ? 'block' : 'none';
-        document.getElementById('form-forget-shell').style.display = flow === 'forget' ? 'block' : 'none';
-        document.getElementById('auth-tab-row').style.display = flow === 'forget' ? 'none' : 'flex';
-        
-        const title = document.getElementById('auth-title');
-        const desc = document.getElementById('auth-desc');
-        
-        if(flow === 'login') {
-            title.innerText = "Welcome back"; desc.innerText = "Sign in to manage your settlement funds";
-            document.getElementById('btn-tab-login').classList.add('active');
-            document.getElementById('btn-tab-reg').classList.remove('active');
-        } else if (flow === 'reg') {
-            title.innerText = "Create Account"; desc.innerText = "Establish financial gateway parameters";
-            document.getElementById('btn-tab-login').classList.remove('active');
-            document.getElementById('btn-tab-reg').classList.add('active');
-        } else {
-            title.innerText = "Account Recovery"; desc.innerText = "Validate core profile to overwrite password credentials";
+        // Check if App is already running in Standalone (Installed) mode
+        function isAppInstalled() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         }
-    }
 
-    function toggleKycFormFields() {
-        let selection = document.getElementById('in-kyc-type').value;
-        document.getElementById('fields-kyc-bank').style.display = selection === 'BANK' ? 'block' : 'none';
-        document.getElementById('fields-kyc-upi').style.display = selection === 'UPI' ? 'block' : 'none';
-    }
+        // Banner Pop-up Logic
+        function showInstallPopupIfNeeded() {
+            // Agar app pehle se install ho chuki hai, toh banner nahi dikhana hai
+            if (isAppInstalled()) return;
 
-    function toggleDevnagariAlert() {
-        let appMethod = document.getElementById('in-dep-method').value;
-        document.getElementById('devnagari-paytm').style.display = appMethod === 'Paytm' ? 'block' : 'none';
-        document.getElementById('devnagari-phonepe').style.display = appMethod === 'PhonePe' ? 'block' : 'none';
-    }
+            if (!localStorage.getItem('install_dismissed')) {
+                setTimeout(() => { 
+                    let banner = document.getElementById('installBanner');
+                    if(banner) banner.classList.add('show'); 
+                }, 1000); // 1 second ke andar pop-up aayega
+            }
+        }
 
-    let nameSearchTimeout = null;
-    function verifyReferrerNameRealtime() {
-        clearTimeout(nameSearchTimeout);
-        let inputField = document.getElementById('in-reg-refer');
-        let rawCode = inputField.value.trim();
-        if(rawCode.includes(" (")) rawCode = rawCode.split(" (")[0].trim();
-        
-        if (rawCode.length < 5) return;
-        
-        nameSearchTimeout = setTimeout(() => {
-            fetch(`${DEPLOY_URL}?action=checkReferrerName&refCode=${encodeURIComponent(rawCode)}`)
-            .then(r => r.json())
-            .then(res => {
-                if(res.status === 'success') {
-                    inputField.value = `${rawCode} (${res.name})`;
-                    inputField.style.color = 'var(--success-green)';
+        // App Initialization
+        window.addEventListener('load', () => {
+            if (currentMobile) {
+                startApp();
+            } else {
+                document.getElementById('loginView').classList.remove('hidden');
+                showInstallPopupIfNeeded(); 
+            }
+        });
+
+        // Store the native event if Chrome fires it
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        function triggerUniversalInstall() {
+            if (deferredPrompt) {
+                // Shows the Native Android/Chrome Install Dialog (Download/Install to App Drawer)
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        closeInstallBanner();
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                showAlert("Install Direct", "Native install is blocked on this browser. Open your browser menu (⋮) and tap 'Install App' or 'Add to Home Screen' to download the app.");
+            }
+        }
+
+        function closeInstallBanner() {
+            document.getElementById('installBanner').classList.remove('show');
+            localStorage.setItem('install_dismissed', 'true');
+        }
+
+        // Native Share App Logic
+        function shareApp() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'EMI Tracker',
+                    text: 'Track your EMIs easily with EMI Tracker! Secure, Fast and Simple.',
+                    url: window.location.href
+                }).catch((error) => console.log('Error sharing:', error));
+            } else {
+                showAlert("Share App", "Your browser doesn't support direct sharing. You can copy the page URL to share it.");
+            }
+        }
+
+        function handleLogin() {
+            let mobile = document.getElementById('loginMobile').value.trim();
+            if(mobile.length < 10) {
+                showAlert("Invalid Number", "Please enter a valid 10-digit mobile number.");
+                return;
+            }
+            showLoader(true);
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "login", mobile: mobile })
+            })
+            .then(res => res.json())
+            .then(data => {
+                showLoader(false);
+                if(data.status === "success") {
+                    localStorage.setItem('emi_mobile', mobile);
+                    currentMobile = mobile;
+                    document.getElementById('loginView').classList.add('hidden');
+                    startApp();
                 } else {
-                    inputField.style.color = 'var(--alert-orange)';
+                    showAlert("Error", data.message);
+                }
+            })
+            .catch(err => {
+                showLoader(false);
+                showAlert("Connection Error", "Could not connect to Google Sheets server.");
+            });
+        }
+
+        function logout() {
+            toggleDrawer();
+            showConfirm("Logout", "Are you sure you want to logout?", () => {
+                localStorage.removeItem('emi_mobile');
+                location.reload();
+            });
+        }
+
+        function toggleDrawer() {
+            document.getElementById('appDrawer').classList.toggle('show');
+            document.getElementById('drawerOverlay').classList.toggle('show');
+            document.getElementById('drawerMobileTitle').innerText = "+91 " + currentMobile;
+        }
+
+        function startApp() {
+            document.getElementById('appView').classList.remove('hidden');
+            
+            document.getElementById('loanList').innerHTML = `
+                <div class="dashboard-spinner-container">
+                    <div class="dash-spinner"></div>
+                    <div class="dash-spinner-text">Loading your EMIs...</div>
+                </div>
+            `;
+            
+            fetchLoansFromSheet(false);
+        }
+
+        function fetchLoansFromSheet(showSpinner = false) {
+            if(showSpinner) showLoader(true);
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "getLoans", mobile: currentMobile })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(showSpinner) showLoader(false);
+                if(data.status === "success") {
+                    loans = data.loans || [];
+                    renderDashboard();
+                }
+            })
+            .catch(err => {
+                if(showSpinner) showLoader(false);
+                let list = document.getElementById('loanList');
+                if(list && list.innerHTML.includes('dash-spinner')) {
+                    list.innerHTML = '<div style="text-align:center; color:#dc2626; margin-top:40px; padding:25px; background:white; border-radius:16px; border:2px solid #fecaca; font-weight:700;">Failed to load data. Please refresh.</div>';
                 }
             });
-        }, 600);
-    }
+        }
 
-    function executeLogin(e) {
-        e.preventDefault();
-        if (!acquireLock()) return;
-        
-        let u = document.getElementById('in-log-user').value;
-        let p = document.getElementById('in-log-pass').value;
-        
-        fetch(`${DEPLOY_URL}?action=login&user=${encodeURIComponent(u)}&pass=${encodeURIComponent(p)}`)
-        .then(res => res.json())
-        .then(res => {
-            if(res.status === 'success') {
-                currentSession = res;
-                bootMainFintechApplication();
-            } else {
-                alert(res.message);
-            }
-        }).catch(() => alert("Connection error. Check script URL structure parameters."));
-    }
+        function showAlert(title, msg) {
+            document.getElementById('dialogTitle').innerText = title;
+            document.getElementById('dialogMessage').innerText = msg;
+            document.getElementById('dialogActions').innerHTML = `<button class="btn-dialog btn-dialog-primary" onclick="closeDialog()">OK</button>`;
+            document.getElementById('customDialogOverlay').classList.add('show');
+        }
 
-    function executeRegister(e) {
-        e.preventDefault();
-        if (!acquireLock()) return;
-        
-        let payload = {
-            action: 'register',
-            name: document.getElementById('in-reg-name').value,
-            mobile: document.getElementById('in-reg-mobile').value,
-            pass: document.getElementById('in-reg-pass').value,
-            byRefer: document.getElementById('in-reg-refer').value
-        };
-        
-        fetch(DEPLOY_URL, { method: 'POST', body: JSON.stringify(payload) })
-        .then(res => res.json())
-        .then(res => {
-            if(res.status === 'success') {
-                alert(`Registration processing complete! Allocated User ID token: ${res.userId}. Navigating to security gate.`);
-                switchAuthFlow('login');
-                document.getElementById('in-log-user').value = res.userId;
-            } else {
-                alert(res.message);
-            }
-        });
-    }
+        function showConfirm(title, msg, callback) {
+            document.getElementById('dialogTitle').innerText = title;
+            document.getElementById('dialogMessage').innerText = msg;
+            dialogCallback = callback;
+            document.getElementById('dialogActions').innerHTML = `
+                <button class="btn-dialog btn-dialog-cancel" onclick="closeDialog()">Cancel</button>
+                <button class="btn-dialog btn-dialog-danger" onclick="executeConfirm()">Confirm</button>
+            `;
+            document.getElementById('customDialogOverlay').classList.add('show');
+        }
 
-    function executePasswordReset(e) {
-        e.preventDefault();
-        if (!acquireLock()) return;
-        
-        let payload = {
-            action: 'forget',
-            userId: document.getElementById('in-for-uid').value,
-            mobile: document.getElementById('in-for-mobile').value,
-            newPass: document.getElementById('in-for-pass').value
-        };
-        
-        fetch(DEPLOY_URL, { method: 'POST', body: JSON.stringify(payload) })
-        .then(res => res.json())
-        .then(res => {
-            alert(res.message);
-            if(res.status === 'success') {
-                switchAuthFlow('login');
-                document.getElementById('in-log-user').value = payload.userId;
-                document.getElementById('in-for-uid').value = "";
-                document.getElementById('in-for-mobile').value = "";
-                document.getElementById('in-for-pass').value = "";
-            }
-        });
-    }
+        function closeDialog() {
+            document.getElementById('customDialogOverlay').classList.remove('show');
+            dialogCallback = null;
+        }
 
-    function bootMainFintechApplication() {
-        // Enforce structural visibility layouts
-        document.getElementById('globalAppShell').classList.add('logged-in');
-        document.getElementById('mainAppHeader').style.display = 'flex';
-        document.getElementById('mainAppFooter').style.display = 'flex';
-        
-        document.getElementById('panel-auth').style.display = 'none';
-        document.getElementById('panel-dashboard').style.display = 'flex';
-        
-        document.getElementById('drawer-name').innerText = currentSession.name;
-        document.getElementById('drawer-uid').innerText = `ID: ${currentSession.userId}`;
-        
-        let d = new Date();
-        document.getElementById('lbl-date-stamp').innerText = `Date: ${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
-        
-        refreshWalletBalances();
-        pullFintechModuleHistory("Deposit", "data-body-deposit");
-        pullReferralPanelData();
-        fetchGatewayUpiIdConfiguration();
-    }
+        function executeConfirm() {
+            if(dialogCallback) dialogCallback();
+            closeDialog();
+        }
 
-    function refreshWalletBalances() {
-        fetch(`${DEPLOY_URL}?action=getDashboard&userId=${currentSession.userId}`)
-        .then(res => res.json())
-        .then(res => {
-            if(res.status === 'success') {
-                document.getElementById('lbl-balance').innerText = "₹" + parseFloat(res.data.availableBalance).toFixed(2);
-                document.getElementById('lbl-deposit').innerText = "₹" + parseFloat(res.data.deposit).toFixed(2);
-                document.getElementById('lbl-earning').innerText = "₹" + parseFloat(res.data.earning).toFixed(2);
-                document.getElementById('lbl-debit').innerText = "₹" + parseFloat(res.data.debit).toFixed(2);
-            }
-        });
-    }
+        function showDashboard() {
+            document.getElementById('dashboardView').classList.remove('hidden');
+            document.getElementById('addFormView').classList.add('hidden');
+            document.getElementById('detailView').classList.add('hidden');
+            document.getElementById('menuBtn').style.display = 'flex';
+            document.getElementById('backBtn').style.display = 'none';
+            document.getElementById('headerTitle').innerText = 'My EMIs';
+            document.getElementById('addEmiFab').style.display = 'flex';
+            editingLoanId = null;
+            window.scrollTo(0, 0);
+            renderDashboard();
+        }
 
-    function switchDashboardView(viewName) {
-        let components = ['home', 'deposit_page', 'earning', 'withdraw', 'kyc'];
-        components.forEach(c => {
-            let element = document.getElementById(`mod-${c}`);
-            if(element) element.style.display = c === viewName ? 'block' : 'none';
+        function showAddForm() {
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('addFormView').classList.remove('hidden');
+            document.getElementById('detailView').classList.add('hidden');
+            document.getElementById('menuBtn').style.display = 'none';
+            document.getElementById('backBtn').style.display = 'block';
+            document.getElementById('headerTitle').innerText = 'Add New EMI';
+            document.getElementById('addEmiFab').style.display = 'none';
+            window.scrollTo(0, 0);
+            clearForm();
+        }
+
+        function showDetailView(loanId) {
+            currentActiveLoanId = loanId;
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('addFormView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            document.getElementById('menuBtn').style.display = 'none';
+            document.getElementById('backBtn').style.display = 'block';
+            document.getElementById('addEmiFab').style.display = 'none';
+            window.scrollTo(0, 0);
             
-            let navBtn = document.getElementById(`bn-${c.substring(0,3)}`);
-            if(navBtn) navBtn.classList.toggle('active', c === viewName);
-        });
-        
-        if (viewName === 'home') {
-            refreshWalletBalances();
-            pullReferralPanelData();
+            let loan = loans.find(l => l.id === loanId);
+            document.getElementById('headerTitle').innerText = loan.companyName;
+            setTimeout(() => { renderLoanDetails(loan); }, 50);
         }
-        if (viewName === 'deposit_page') {
-            pullFintechModuleHistory("Deposit", "data-body-deposit");
-            fetchGatewayUpiIdConfiguration();
+
+        function clearForm() {
+            document.getElementById('companyName').value = '';
+            document.getElementById('emiAmount').value = '';
+            document.getElementById('totalEmis').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('emiCycle').value = 'Monthly';
+            editingLoanId = null;
         }
-        if (viewName === 'earning') pullEarningHistoryLogs();
-        if (viewName === 'withdraw') pullFintechModuleHistory("Withdrawal", "data-body-withdraw");
-    }
 
-    function fetchGatewayUpiIdConfiguration() {
-        fetch(`${DEPLOY_URL}?action=getUpi`)
-        .then(res => res.json())
-        .then(res => {
-            if(res.status === 'success') {
-                cachedMerchantUpi = res.upiId;
-                let elem = document.getElementById('lbl-gateway-upi');
-                if(elem) elem.innerText = res.upiId;
-            }
-        });
-    }
-
-    function handleUpiDeepLinkRouting(e) {
-        e.preventDefault();
-        if (!acquireLock()) return;
-        
-        let amt = document.getElementById('in-dep-amount').value;
-        let method = document.getElementById('in-dep-method').value;
-        
-        if(!method) { alert("Please select payment application software target."); return; }
-        if(!cachedMerchantUpi) { alert("Gateway engine initialization in progress. Please retry."); return; }
-        
-        let targetDeepLinkString = `upi://pay?pa=${encodeURIComponent(cachedMerchantUpi)}&pn=CASHGAIN&am=${encodeURIComponent(amt)}&cu=INR`;
-        window.location.href = targetDeepLinkString;
-    }
-
-    function postDepositUtrRequest(e) {
-        e.preventDefault();
-        if (!acquireLock()) return;
-        
-        let payload = {
-            action: 'deposit',
-            userId: currentSession.userId,
-            name: currentSession.name,
-            mobile: currentSession.mobile,
-            amount: document.getElementById('in-dep-amount').value,
-            method: document.getElementById('in-dep-method').value,
-            utr: document.getElementById('in-dep-utr').value
-        };
-        
-        if(!payload.amount || !payload.method) { alert("Please complete Step 1 prior to submission logs tracking."); return; }
-        
-        fetch(DEPLOY_URL, { method: 'POST', body: JSON.stringify(payload) })
-        .then(res => res.json())
-        .then(res => {
-            alert(res.message);
-            document.getElementById('in-dep-amount').value = "";
-            document.getElementById('in-dep-method').value = "";
-            document.getElementById('in-dep-utr').value = "";
-            toggleDevnagariAlert();
-            pullFintechModuleHistory("Deposit", "data-body-deposit");
-        });
-    }
-
-    function pullFintechModuleHistory(sheetTitle, htmlTargetTableId) {
-        let targetAction = sheetTitle === "Deposit" ? "getDepositHistory" : "getWithdrawHistory";
-        fetch(`${DEPLOY_URL}?action=${targetAction}&userId=${currentSession.userId}`)
-        .then(res => res.json())
-        .then(res => {
-            let body = document.getElementById(htmlTargetTableId);
-            if(!body) return;
-            body.innerHTML = "";
-            if(res.status === 'success' && res.data) {
-                res.data.forEach(row => {
-                    let tr = document.createElement('tr');
-                    let rawStatus = row.status.trim();
-                    let badgeClass = 'pending';
-                    
-                    if(rawStatus.toLowerCase() === 'approved') badgeClass = 'approved';
-                    if(rawStatus.toLowerCase() === 'rejected') badgeClass = 'rejected';
-                    
-                    let embeddedRemark = row.message ? `<span class="admin-remark">Remark: ${row.message}</span>` : "";
-                    
-                    if(sheetTitle === "Deposit") {
-                        tr.innerHTML = `<td>${row.date}</td><td>₹${parseFloat(row.amount).toFixed(2)}</td><td>${row.utr}</td><td><span class="status-badge ${badgeClass}">${rawStatus}</span>${embeddedRemark}</td>`;
-                    } else {
-                        tr.innerHTML = `<td>${row.date}</td><td>₹${parseFloat(row.amount).toFixed(2)}</td><td><span class="status-badge ${badgeClass}">${rawStatus}</span>${embeddedRemark}</td>`;
-                    }
-                    body.appendChild(tr);
-                });
-            }
-        });
-    }
-
-    function pullEarningHistoryLogs() {
-        fetch(`${DEPLOY_URL}?action=getEarningHistory&userId=${currentSession.userId}`)
-        .then(res => res.json())
-        .then(res => {
-            let body = document.getElementById('data-body-earning');
-            if(!body) return;
-            body.innerHTML = "";
-            if(res.status === 'success' && res.data) {
-                res.data.forEach(row => {
-                    let tr = document.createElement('tr');
-                    tr.innerHTML = `<td>${row.date}</td><td style="color:var(--success-green); font-weight:700;">+₹${parseFloat(row.amount).toFixed(2)}</td><td>${row.remark}</td>`;
-                    body.appendChild(tr);
-                });
-            }
-        });
-    }
-
-    function postWithdrawRequest(e) {
-        e.preventDefault();
-        if (!acquireLock()) return;
-        
-        let payload = {
-            action: 'withdraw',
-            userId: currentSession.userId,
-            name: currentSession.name,
-            mobile: currentSession.mobile,
-            amount: document.getElementById('in-wit-amount').value
-        };
-        
-        fetch(DEPLOY_URL, { method: 'POST', body: JSON.stringify(payload) })
-        .then(res => res.json())
-        .then(res => {
-            alert(res.message);
-            document.getElementById('in-wit-amount').value = "";
-            refreshWalletBalances();
-            pullFintechModuleHistory("Withdrawal", "data-body-withdraw");
-        });
-    }
-
-    function postKycRequest(e) {
-        e.preventDefault();
-        if (!acquireLock()) return;
-        
-        let payload = {
-            action: 'kyc',
-            userId: currentSession.userId,
-            name: currentSession.name,
-            mobile: currentSession.mobile,
-            paymentType: document.getElementById('in-kyc-type').value,
-            bankName: document.getElementById('in-kyc-bname').value,
-            accountNumber: document.getElementById('in-kyc-acc').value,
-            ifsc: document.getElementById('in-kyc-ifsc').value,
-            upiId: document.getElementById('in-kyc-upi').value
-        };
-        
-        fetch(DEPLOY_URL, { method: 'POST', body: JSON.stringify(payload) })
-        .then(res => res.json())
-        .then(res => alert(res.message));
-    }
-
-    function pullReferralPanelData() {
-        fetch(`${DEPLOY_URL}?action=getReferralData&userId=${currentSession.userId}`)
-        .then(res => res.json())
-        .then(res => {
-            if(res.status === 'success') {
-                document.getElementById('lbl-my-ref-string').innerText = res.ownReferCode;
-                document.getElementById('lbl-cnt-refer').innerText = `${res.totalRefers} Member`;
-                document.getElementById('lbl-sum-refer').innerText = "₹" + parseFloat(res.totalRewards).toFixed(2);
+        function editLoan(id, event) {
+            event.stopPropagation();
+            let loan = loans.find(l => l.id === id);
+            if(loan) {
+                editingLoanId = id;
+                document.getElementById('companyName').value = loan.companyName;
+                document.getElementById('emiAmount').value = loan.emiAmount;
+                document.getElementById('totalEmis').value = loan.totalEmis;
+                document.getElementById('startDate').value = loan.startDate;
+                document.getElementById('emiCycle').value = loan.cycle || 'Monthly';
                 
-                let body = document.getElementById('data-body-refer');
-                if(!body) return;
-                body.innerHTML = "";
-                res.history.forEach(item => {
-                    let tr = document.createElement('tr');
-                    tr.innerHTML = `<td>${item.date}</td><td>${item.user}</td><td style="color:var(--success-green); font-weight:700;">+₹${parseFloat(item.reward).toFixed(2)}</td>`;
-                    body.appendChild(tr);
-                });
-            }
-        });
-    }
-
-    function copyAndShareReferralLink() {
-        let code = document.getElementById('lbl-my-ref-string').innerText;
-        if(code === "---") return;
-        
-        let cleanUrl = window.location.href.split('?')[0];
-        let compiledLink = `${cleanUrl}?ref=${code}`;
-        
-        navigator.clipboard.writeText(compiledLink).then(() => {
-            alert("Referral Link copied successfully! Share it on WhatsApp to invite members.");
-        });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-        let searchParams = new URLSearchParams(window.location.search);
-        let refToken = searchParams.get('ref');
-        
-        if (refToken) {
-            switchAuthFlow('reg');
-            let referInput = document.getElementById('in-reg-refer');
-            if(referInput) {
-                referInput.value = refToken.trim();
-                verifyReferrerNameRealtime();
+                document.getElementById('dashboardView').classList.add('hidden');
+                document.getElementById('addFormView').classList.remove('hidden');
+                document.getElementById('menuBtn').style.display = 'none';
+                document.getElementById('backBtn').style.display = 'block';
+                document.getElementById('headerTitle').innerText = 'Edit EMI Details';
+                document.getElementById('addEmiFab').style.display = 'none';
+                window.scrollTo(0, 0);
             }
         }
-    });
 
-    function triggerLogoff() {
-        currentSession = null;
-        toggleDrawer(false);
-        
-        // Relock structural visibility states
-        document.getElementById('globalAppShell').classList.remove('logged-in');
-        document.getElementById('mainAppHeader').style.display = 'none';
-        document.getElementById('mainAppFooter').style.display = 'none';
-        
-        document.getElementById('panel-dashboard').style.display = 'none';
-        document.getElementById('panel-auth').style.display = 'flex';
-        switchAuthFlow('login');
-        document.getElementById('in-log-user').value = "";
-        document.getElementById('in-log-pass').value = "";
-    }
-</script>
+        function deleteLoan(id, event) {
+            event.stopPropagation();
+            showConfirm("Delete EMI", "Are you sure you want to delete this loan?", () => {
+                showLoader(true);
+                fetch(WEB_APP_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "deleteLoan", mobile: currentMobile, loanId: id })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    showLoader(false);
+                    loans = loans.filter(l => l.id !== id);
+                    renderDashboard();
+                });
+            });
+        }
+
+        function saveLoanToSheet() {
+            let company = document.getElementById('companyName').value;
+            let amount = parseFloat(document.getElementById('emiAmount').value);
+            let total = parseInt(document.getElementById('totalEmis').value);
+            let start = document.getElementById('startDate').value;
+            let cycleVal = document.getElementById('emiCycle').value;
+
+            if(!company || !amount || !total || !start) {
+                showAlert("Missing Details", "Please fill all fields.");
+                return;
+            }
+
+            let loanObj = {
+                id: editingLoanId ? editingLoanId : Date.now().toString(),
+                companyName: company,
+                emiAmount: amount,
+                totalEmis: total,
+                startDate: start,
+                cycle: cycleVal,
+                paidInstallments: 0
+            };
+
+            if(editingLoanId) {
+                let existing = loans.find(l => l.id === editingLoanId);
+                if(existing) loanObj.paidInstallments = existing.paidInstallments;
+            }
+
+            showLoader(true);
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "saveLoan", mobile: currentMobile, loan: loanObj })
+            })
+            .then(res => res.json())
+            .then(data => {
+                showLoader(false);
+                fetchLoansFromSheet(false);
+                showDashboard();
+            });
+        }
+
+        function renderDashboard() {
+            let list = document.getElementById('loanList');
+            list.innerHTML = '';
+            
+            if(loans.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#475569; margin-top:40px; padding:25px; background:white; border-radius:16px; border:2px dashed #94a3b8; font-weight:700; font-size:1.1rem;">No EMIs found.<br>Click + to add your first EMI.</div>';
+                return;
+            }
+
+            loans.forEach(loan => {
+                let card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => showDetailView(loan.id);
+                
+                let remaining = loan.totalEmis - loan.paidInstallments;
+                let progressPercent = (loan.paidInstallments / loan.totalEmis) * 100;
+                let cycleText = loan.cycle === 'Weekly' ? 'Week' : 'Month';
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">${loan.companyName}</div>
+                            <div style="margin-top: 6px; color: #334155; font-size: 1.05rem; font-weight: 700;">
+                                EMI: <span style="font-size: 1.4rem; color: #059669; font-weight: 900;">₹${loan.emiAmount}</span>/${cycleText}
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="action-btn edit" onclick="editLoan('${loan.id}', event)">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                            </button>
+                            <button class="action-btn delete" onclick="deleteLoan('${loan.id}', event)">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="progress-text">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>${loan.paidInstallments}/${loan.totalEmis} Paid</span>
+                            <span>${remaining} Remaining</span>
+                        </div>
+                        <div class="progress-bar-bg" style="margin-top: 0; height: 14px;"> 
+                            <div class="progress-bar-fill" style="width: ${progressPercent}%;"></div>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function renderLoanDetails(loan) {
+            let totalCount = loan.totalEmis;
+            let paidCount = loan.paidInstallments;
+            let unpaidCount = totalCount - paidCount;
+
+            document.getElementById('statTotal').innerText = totalCount;
+            document.getElementById('statPaid').innerText = paidCount;
+            document.getElementById('statUnpaid').innerText = unpaidCount;
+
+            let progressBar = document.getElementById('statProgressBar');
+            progressBar.style.width = '0%';
+            setTimeout(() => {
+                progressBar.style.width = ((paidCount / totalCount) * 100) + '%';
+            }, 50);
+
+            let list = document.getElementById('emiScheduleList');
+            list.innerHTML = '';
+
+            let startDateObj = new Date(loan.startDate);
+            for(let i = 1; i <= loan.totalEmis; i++) {
+                let isPaid = i <= loan.paidInstallments;
+                let emiDate = new Date(startDateObj);
+                
+                if (loan.cycle === 'Weekly') {
+                    emiDate.setDate(emiDate.getDate() + ((i - 1) * 7));
+                } else {
+                    emiDate.setMonth(emiDate.getMonth() + (i - 1));
+                }
+                
+                let dateString = emiDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+                let row = document.createElement('div');
+                row.className = `emi-row ${isPaid ? 'paid' : 'unpaid'}`;
+                row.id = `emiRow_${i}`;
+                row.onclick = () => openStatusModal(i, dateString);
+                
+                row.innerHTML = `
+                    <div class="emi-info">
+                        <strong>EMI ${i}</strong>
+                        <span>${dateString} • ₹${loan.emiAmount}</span>
+                    </div>
+                    <div class="row-action" id="rowAction_${i}">
+                        <div class="status-badge ${isPaid ? 'status-paid' : 'status-unpaid'}">
+                            ${isPaid ? 'Paid' : 'Unpaid'}
+                        </div>
+                        <span style="color: #475569; font-size: 1.1rem; font-weight: bold;">❯</span>
+                    </div>
+                `;
+                list.appendChild(row);
+            }
+        }
+
+        function openStatusModal(emiNumber, dateString) {
+            selectedEmiForModal = emiNumber;
+            document.getElementById('modalEmiText').innerText = `Update status for EMI ${emiNumber}`;
+            document.getElementById('modalEmiDate').innerText = dateString;
+            document.getElementById('statusModal').classList.add('show');
+        }
+
+        function closeStatusModal() {
+            document.getElementById('statusModal').classList.remove('show');
+            selectedEmiForModal = null;
+        }
+
+        function markModalPaid() { updateEmiStatusInline(selectedEmiForModal); }
+        function markModalUnpaid() { updateEmiStatusInline(selectedEmiForModal - 1); }
+
+        function updateEmiStatusInline(newPaidCount) {
+            let emiNum = selectedEmiForModal;
+            closeStatusModal();
+
+            let actionArea = document.getElementById(`rowAction_${emiNum}`);
+            if(actionArea) {
+                actionArea.innerHTML = `<div class="row-spinner" title="Updating..."></div>`;
+            }
+
+            let loanIndex = loans.findIndex(l => l.id === currentActiveLoanId);
+            if(loanIndex !== -1) {
+                loans[loanIndex].paidInstallments = newPaidCount;
+                
+                fetch(WEB_APP_URL, {
+                    method: "POST",
+                    body: JSON.stringify({ action: "saveLoan", mobile: currentMobile, loan: loans[loanIndex] })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    renderLoanDetails(loans[loanIndex]);
+                })
+                .catch(err => {
+                    showAlert("Error", "Failed to update status on server.");
+                    renderLoanDetails(loans[loanIndex]);
+                });
+            }
+        }
+    </script>
 </body>
 </html>
